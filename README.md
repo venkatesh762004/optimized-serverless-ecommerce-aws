@@ -194,3 +194,65 @@ Review the plan carefully before considering deployment.
 **Cloud & DevOps Engineering Portfolio Project**
 
 Technologies: AWS | Terraform | Python | Boto3 | HTML | CSS | JavaScript | Git | GitHub
+
+
+
+flowchart TD
+    USER["Customer"]
+
+    subgraph FRONTEND["Frontend Layer"]
+        CF["Amazon CloudFront"]
+        S3["Amazon S3<br/>Static Website"]
+    end
+
+    subgraph AUTH["Authentication"]
+        COG["Amazon Cognito<br/>User Pool"]
+    end
+
+    subgraph API["Backend API Layer"]
+        APIGW["Amazon API Gateway<br/>Cognito Authorizer"]
+        P["Products Lambda"]
+        U["Users Lambda"]
+        C["Cart Lambda"]
+        O["Orders Lambda"]
+    end
+
+    subgraph DATABASE["Database Layer"]
+        DDB[("Amazon DynamoDB<br/>Products | Users | Cart | Orders")]
+    end
+
+    subgraph ASYNC["Asynchronous Processing"]
+        SQS["Amazon SQS<br/>Orders Queue"]
+        PROC["Order Processor Lambda"]
+        DLQ["Dead Letter Queue"]
+    end
+
+    CW["Amazon CloudWatch<br/>Logs and Monitoring"]
+
+    USER --> CF
+    CF --> S3
+    USER --> COG
+    USER --> APIGW
+    COG --> APIGW
+
+    APIGW --> P
+    APIGW --> U
+    APIGW --> C
+    APIGW --> O
+
+    P --> DDB
+    U --> DDB
+    C --> DDB
+    O --> DDB
+
+    O --> SQS
+    SQS --> PROC
+    SQS -. Failed messages .-> DLQ
+    PROC --> DDB
+
+    P -. Logs .-> CW
+    U -. Logs .-> CW
+    C -. Logs .-> CW
+    O -. Logs .-> CW
+    PROC -. Logs .-> CW
+
