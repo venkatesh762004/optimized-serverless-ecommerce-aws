@@ -194,3 +194,8 @@ Review the plan carefully before considering deployment.
 **Cloud & DevOps Engineering Portfolio Project**
 
 Technologies: AWS | Terraform | Python | Boto3 | HTML | CSS | JavaScript | Git | GitHub
+
+
+### Architecture Diagram
+
+![AWS Serverless E-Commerce Architecture](docs/images/aws-serverless-architecture.png) 
