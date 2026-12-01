@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Track Order | ShopVibe</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <header class="navbar">
+        <h2>ShopVibe</h2>
+        <nav>
+            <a href="index.html">Home</a>
+            <a href="products.html">Products</a>
+            <a href="cart.html">Cart</a>
+        </nav>
+    </header>
+
+    <main class="container">
+        <section class="checkout-section">
+            <h1>Track Your Order</h1>
+            <p>Enter your Order ID to check the latest status.</p>
+
+            <form id="tracking-form">
+                <div class="form-group">
+                    <label for="order-id">Order ID</label>
+                    <input
+                        type="text"
+                        id="order-id"
+                        placeholder="Enter your Order ID"
+                        required
+                    >
+                </div>
+
+                <button type="submit" class="btn-primary">
+                    Track Order
+                </button>
+            </form>
+
+            <div id="tracking-message" role="status"></div>
+
+            <section id="order-details" hidden>
+                <h2>Order Details</h2>
+                <div id="order-information"></div>
+            </section>
+        </section>
+    </main>
+
+    <script src="js/config.js"></script>
+    <script src="js/order.js"></script>
+
+</body>
+</html>

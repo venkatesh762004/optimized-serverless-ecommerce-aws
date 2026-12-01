@@ -90,11 +90,13 @@ resource "aws_lambda_function" "orders" {
   source_code_hash = data.archive_file.orders.output_base64sha256
 
   environment {
-    variables = {
-      ORDERS_TABLE     = "${var.project_name}-${var.environment}-orders"
-      ORDERS_QUEUE_URL = var.orders_queue_url
-    }
+  variables = {
+    ORDERS_TABLE     = "${var.project_name}-${var.environment}-orders"
+    ORDERS_QUEUE_URL = var.orders_queue_url
+    PRODUCTS_TABLE   = "${var.project_name}-${var.environment}-products"
+    CART_TABLE       = "${var.project_name}-${var.environment}-cart"
   }
+}
 
   tags = var.common_tags
 }

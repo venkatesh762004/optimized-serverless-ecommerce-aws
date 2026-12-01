@@ -139,10 +139,12 @@ resource "aws_iam_role_policy" "orders_api_permissions" {
         Effect = "Allow"
         Action = [
           "dynamodb:GetItem",
-          "dynamodb:PutItem"
+          "dynamodb:PutItem",
+          "dynamodb:DeleteItem"
         ]
         Resource = [
-          "arn:aws:dynamodb:*:*:table/${var.project_name}-${var.environment}-orders"
+          "arn:aws:dynamodb:*:*:table/${var.project_name}-${var.environment}-orders",
+           "arn:aws:dynamodb:*:*:table/${var.project_name}-${var.environment}-cart"
         ]
       },
       {

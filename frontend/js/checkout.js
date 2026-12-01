@@ -4,6 +4,27 @@ function getCheckoutToken() {
 }
 
 
+// Format price in Indian Rupees
+function formatPrice(amount) {
+    return new Intl.NumberFormat("en-IN", {
+        style: "currency",
+        currency: "INR"
+    }).format(Number(amount) || 0);
+}
+
+
+// Prevent HTML injection
+function escapeHTML(value) {
+    return String(value).replace(/[&<>"']/g, character => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[character]);
+}
+
+
 // Load cart summary
 async function loadCheckoutSummary() {
     const summary = document.getElementById("checkout-items");
@@ -40,11 +61,22 @@ async function loadCheckoutSummary() {
             return;
         }
 
-        summary.textContent =
-            `${items.length} product item(s) ready for checkout.`;
+        const itemHTML = items.map(item => `
+            <div class="checkout-item">
+                <h3>${escapeHTML(item.name)}</h3>
+                <p>Price: ${formatPrice(item.price)}</p>
+                <p>Quantity: ${Number(item.quantity)}</p>
+                <p>Subtotal: ${formatPrice(item.subtotal)}</p>
+            </div>
+        `).join("");
+
+        summary.innerHTML = `
+            ${itemHTML}
+            <h3>Order Total: ${formatPrice(data.total)}</h3>
+        `;
 
     } catch (error) {
-        console.error(error);
+        console.error("Checkout summary error:", error);
         summary.textContent = "Unable to load your order summary.";
     }
 }
@@ -55,6 +87,9 @@ async function placeOrder(event) {
     event.preventDefault();
 
     const message = document.getElementById("checkout-message");
+    const form = document.getElementById("checkout-form");
+    const submitButton = form.querySelector('[type="submit"]');
+
     const token = getCheckoutToken();
     const address = document.getElementById("address").value.trim();
 
@@ -73,7 +108,14 @@ async function placeOrder(event) {
         return;
     }
 
+    if (submitButton.disabled) {
+        return;
+    }
+
     try {
+        submitButton.disabled = true;
+        message.textContent = "Submitting your order...";
+
         // Retrieve authenticated customer's cart
         const cartResponse = await fetch(`${CONFIG.API_BASE_URL}/cart`, {
             method: "GET",
@@ -114,15 +156,25 @@ async function placeOrder(event) {
         const result = await response.json();
 
         if (!response.ok) {
-            throw new Error(result.message || "Order submission failed.");
+            throw new Error(
+                result.message || "Order submission failed."
+            );
         }
 
-        message.textContent =
-            `Order submitted! Order ID: ${result.order_id}. Status: ${result.status}`;
+       message.innerHTML = `
+    <p>Order submitted successfully!</p>
+    <p>Order ID: ${escapeHTML(result.order_id)}</p>
+    <p>Total: ${formatPrice(result.total)}</p>
+    <p>Status: ${escapeHTML(result.status)}</p>
+    <a href="order.html">Track Your Order</a>
+`;
 
     } catch (error) {
         console.error("Checkout failed:", error);
         message.textContent = error.message;
+
+    } finally {
+        submitButton.disabled = false;
     }
 }
 
