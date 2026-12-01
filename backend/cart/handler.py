@@ -1,4 +1,3 @@
-
 import json
 import os
 import boto3
@@ -20,7 +19,6 @@ def response(status_code, body):
 
 
 def lambda_handler(event, context):
-    # Get authenticated user identity from API Gateway Cognito claims
     claims = (
         event.get("requestContext", {})
         .get("authorizer", {})
@@ -30,7 +28,7 @@ def lambda_handler(event, context):
     user_id = claims.get("sub")
 
     if not user_id:
-        return response(401, {"message": "Unauthorized: valid Cognito identity required"})
+        return response(401, {"message": "Unauthorized"})
 
     method = event.get("httpMethod", "GET")
 
@@ -47,25 +45,46 @@ def lambda_handler(event, context):
         try:
             body = json.loads(event.get("body") or "{}")
         except json.JSONDecodeError:
-            return response(400, {"message": "Invalid JSON request body"})
+            return response(400, {
+                "message": "Invalid JSON request body"
+            })
 
         product_id = body.get("product_id")
         quantity = body.get("quantity", 1)
 
-        if not product_id:
-            return response(400, {"message": "product_id is required"})
+        if not isinstance(product_id, str) or not product_id.strip():
+            return response(400, {
+                "message": "Valid product_id is required"
+            })
 
-        if not isinstance(quantity, int) or isinstance(quantity, bool) or quantity < 1:
-            return response(400, {"message": "quantity must be a positive integer"})
+        if (
+            not isinstance(quantity, int)
+            or isinstance(quantity, bool)
+            or quantity < 1
+        ):
+            return response(400, {
+                "message": "quantity must be a positive integer"
+            })
 
-        table.put_item(
-            Item={
+        table.update_item(
+            Key={
                 "user_id": user_id,
-                "product_id": product_id,
-                "quantity": quantity
+                "product_id": product_id.strip()
+            },
+            UpdateExpression="SET #quantity = if_not_exists(#quantity, :zero) + :quantity",
+            ExpressionAttributeNames={
+                "#quantity": "quantity"
+            },
+            ExpressionAttributeValues={
+                ":zero": 0,
+                ":quantity": quantity
             }
         )
 
-        return response(201, {"message": "Cart item saved"})
+        return response(200, {
+            "message": "Cart quantity updated successfully"
+        })
 
-    return response(405, {"message": "Method not allowed"})
+    return response(405, {
+        "message": "Method not allowed"
+    })
