@@ -1,0 +1,81 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Signup | ShopVibe</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <header class="navbar">
+        <a href="index.html" class="logo">Shop<span>Vibe</span></a>
+        <nav>
+            <a href="index.html">Home</a>
+            <a href="products.html">Products</a>
+            <a href="login.html">Login</a>
+        </nav>
+    </header>
+
+    <main class="auth-container">
+        <div class="auth-card">
+            <p class="eyebrow">JOIN SHOPVIBE</p>
+            <h1>Create Account</h1>
+            <p class="auth-subtitle">Create an account to start shopping.</p>
+
+            <form id="signup-form">
+                <label for="name">Full Name</label>
+                <input type="text" id="name"
+                    placeholder="Enter your name" required>
+
+                <label for="email">Email</label>
+                <input type="email" id="email"
+                    placeholder="Enter your email" required>
+
+                <label for="password">Password</label>
+                <input type="password" id="password"
+                    placeholder="Create a password" required>
+
+                <button type="submit" class="btn auth-btn">
+                    Create Account
+                </button>
+            </form>
+
+            <div id="confirmation-section" hidden>
+                <h2>Verify Your Email</h2>
+                <p>Enter the verification code sent to your email.</p>
+
+                <form id="confirmation-form">
+                    <label for="confirmation-code">
+                        Verification Code
+                    </label>
+
+                    <input
+                        type="text"
+                        id="confirmation-code"
+                        placeholder="Enter verification code"
+                        required
+                    >
+
+                    <button type="submit" class="btn auth-btn">
+                        Verify Email
+                    </button>
+                </form>
+            </div>
+
+            <p class="auth-footer">
+                Already have an account?
+                <a href="login.html">Login</a>
+            </p>
+
+            <p id="signup-message" class="message"></p>
+        </div>
+    </main>
+
+    <script src="js/config.js"></script>
+    <script src="js/auth.js"></script>
+
+</body>
+</html>
+

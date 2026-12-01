@@ -1,0 +1,55 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checkout | ShopVibe</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <header class="navbar">
+        <a href="index.html" class="logo">Shop<span>Vibe</span></a>
+        <nav>
+            <a href="index.html">Home</a>
+            <a href="products.html">Products</a>
+            <a href="cart.html">Cart</a>
+            <a href="login.html">Login</a>
+        </nav>
+    </header>
+
+    <main class="auth-container">
+        <div class="auth-card">
+            <p class="eyebrow">FINAL STEP</p>
+            <h1>Checkout</h1>
+            <p class="auth-subtitle">Confirm your order details.</p>
+
+            <div class="checkout-summary">
+                <h3>Order Summary</h3>
+                <p id="checkout-items">Your cart will be loaded here.</p>
+            </div>
+
+            <form id="checkout-form">
+                <label for="address">Delivery Address</label>
+                <textarea id="address" rows="4"
+                    placeholder="Enter your delivery address" required></textarea>
+
+                <button type="submit" class="btn auth-btn">
+                    Place Order
+                </button>
+            </form>
+
+            <p id="checkout-message" class="message"></p>
+        </div>
+    </main>
+
+    <footer>
+        <p>© 2026 ShopVibe. Built on AWS Serverless Architecture.</p>
+    </footer>
+
+    <script src="js/config.js"></script>
+    <script src="js/checkout.js"></script>
+
+</body>
+</html>
