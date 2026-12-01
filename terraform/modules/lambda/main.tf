@@ -73,7 +73,8 @@ resource "aws_lambda_function" "cart" {
 
   environment {
     variables = {
-      CART_TABLE = "${var.project_name}-${var.environment}-cart"
+      CART_TABLE     = "${var.project_name}-${var.environment}-cart"
+      PRODUCTS_TABLE = "${var.project_name}-${var.environment}-products"
     }
   }
 

@@ -4,7 +4,9 @@ import boto3
 from boto3.dynamodb.conditions import Key
 
 dynamodb = boto3.resource("dynamodb")
-table = dynamodb.Table(os.environ["CART_TABLE"])
+
+cart_table = dynamodb.Table(os.environ["CART_TABLE"])
+products_table = dynamodb.Table(os.environ["PRODUCTS_TABLE"])
 
 
 def response(status_code, body):
@@ -33,12 +35,38 @@ def lambda_handler(event, context):
     method = event.get("httpMethod", "GET")
 
     if method == "GET":
-        result = table.query(
+        result = cart_table.query(
             KeyConditionExpression=Key("user_id").eq(user_id)
         )
 
+        cart_items = []
+
+        for item in result.get("Items", []):
+            product_result = products_table.get_item(
+                Key={"product_id": item["product_id"]}
+            )
+
+            product = product_result.get("Item", {})
+
+            quantity = int(item.get("quantity", 0))
+            price = float(product.get("price", 0))
+
+            cart_items.append({
+                "product_id": item["product_id"],
+                "name": product.get("name", "Unknown Product"),
+                "price": price,
+                "quantity": quantity,
+                "subtotal": round(price * quantity, 2)
+            })
+
+        total = round(
+            sum(item["subtotal"] for item in cart_items),
+            2
+        )
+
         return response(200, {
-            "cart_items": result.get("Items", [])
+            "cart_items": cart_items,
+            "total": total
         })
 
     if method == "POST":
@@ -66,7 +94,16 @@ def lambda_handler(event, context):
                 "message": "quantity must be a positive integer"
             })
 
-        table.update_item(
+        product_result = products_table.get_item(
+            Key={"product_id": product_id.strip()}
+        )
+
+        if "Item" not in product_result:
+            return response(404, {
+                "message": "Product not found"
+            })
+
+        cart_table.update_item(
             Key={
                 "user_id": user_id,
                 "product_id": product_id.strip()
@@ -82,7 +119,7 @@ def lambda_handler(event, context):
         )
 
         return response(200, {
-            "message": "Cart quantity updated successfully"
+            "message": "Cart updated successfully"
         })
 
     return response(405, {
